@@ -4,36 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>西双版纳旅行地图 - 路线A</title>
-
-<!-- 微信分享卡片优化 -->
-<meta name="description" content="6月25-28日西双版纳团建 · 路线A：雨林徒步+大象接触+非遗体验 · 腾讯地图导航">
-<meta itemprop="name" content="🗺️ 西双版纳旅行地图 - 路线A">
-<meta itemprop="description" content="6月25-28日团建行程 · 基诺山雨林徒步 · 野象谷 · 曼掌村非遗">
-<meta itemprop="image" content="https://picsum.photos/400/300?random=1">
-
-<!-- 微信OpenGraph -->
+<meta name="description" content="6月25-28日西双版纳团建 · 路线A：雨林徒步+大象接触+非遗体验">
 <meta property="og:title" content="🗺️ 西双版纳旅行地图 - 路线A">
 <meta property="og:description" content="6月25-28日团建行程 · 基诺山雨林徒步 · 野象谷 · 曼掌村非遗">
-<meta property="og:type" content="website">
 
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { -webkit-text-size-adjust: 100%; }
 body { 
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; 
-  background: #f5f5f5; 
-  padding-bottom: env(safe-area-inset-bottom);
+  background: #f5f5f5; padding-bottom: env(safe-area-inset-bottom);
   -webkit-overflow-scrolling: touch;
 }
 
-/* 地图容器 */
-#map-container { width: 100%; height: 0; overflow: hidden; transition: height 0.35s ease; position: relative; background: #e8e8e8; }
-#map-container.expanded { height: 45vh; }
-#map { width: 100%; height: 100%; }
-#map-error { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; color: #888; font-size: 13px; width: 80%; }
-#map-fallback { display: none; width: 100%; height: 100%; padding: 16px; background: #f0f4f8; }
+/* ===== 地图区域 ===== */
+#map-container { width: 100%; height: 0; overflow: hidden; transition: height 0.35s ease; position: relative; background: #e8f4f8; }
+#map-container.expanded { height: 55vh; }
 
-/* 地图控制条 */
 .map-bar { 
   background: #4a90e2; color: white; padding: 12px 16px; 
   display: flex; justify-content: space-between; align-items: center;
@@ -43,27 +30,65 @@ body {
 .map-bar .toggle-btn { background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 12px; font-size: 12px; }
 .map-bar.active { background: #2c5aa0; }
 
-/* 信息面板 */
-.info-panel { background: white; border-radius: 16px 16px 0 0; padding: 16px; position: relative; top: -16px; box-shadow: 0 -4px 20px rgba(0,0,0,0.1); min-height: 100vh; }
+/* 手绘风格路线地图 */
+.route-map { width: 100%; height: 100%; position: relative; overflow: hidden; }
+.route-map-bg { 
+  position: absolute; inset: 0; 
+  background: linear-gradient(135deg, #e8f4f8 0%, #d4edda 40%, #c3e6cb 70%, #b8e0c8 100%);
+}
+/* 河流装饰 */
+.river { position: absolute; height: 8px; background: linear-gradient(90deg, transparent, #4a90e2aa, #4a90e2cc, #4a90e2aa, transparent); border-radius: 4px; }
+.river-1 { top: 35%; left: 5%; width: 40%; transform: rotate(-5deg); }
+.river-2 { top: 60%; left: 50%; width: 45%; transform: rotate(8deg); }
+/* 山丘装饰 */
+.hill { position: absolute; width: 60px; height: 30px; background: linear-gradient(180deg, #81c784 0%, #66bb6a 100%); border-radius: 30px 30px 0 0; opacity: 0.5; }
+.hill-1 { top: 15%; left: 20%; }
+.hill-2 { top: 25%; left: 65%; width: 80px; height: 40px; }
+.hill-3 { top: 45%; left: 40%; width: 50px; height: 25px; }
+.hill-4 { top: 70%; left: 15%; width: 70px; height: 35px; }
+
+/* 点位标记 */
+.map-point { position: absolute; transform: translate(-50%, -50%); text-align: center; cursor: pointer; z-index: 10; transition: transform 0.2s; }
+.map-point:hover { transform: translate(-50%, -50%) scale(1.1); }
+.map-point-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.2); border: 2px solid white; }
+.map-point-label { font-size: 10px; color: #333; font-weight: 600; margin-top: 2px; background: rgba(255,255,255,0.9); padding: 1px 4px; border-radius: 4px; white-space: nowrap; }
+.map-point.active .map-point-icon { transform: scale(1.2); box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
+
+/* 路线连线 */
+.map-line { position: absolute; height: 3px; border-radius: 2px; transform-origin: left center; opacity: 0; transition: opacity 0.4s; z-index: 5; }
+.map-line.show { opacity: 1; }
+.map-line::after {
+  content: ''; position: absolute; right: -4px; top: 50%; transform: translateY(-50%);
+  width: 0; height: 0; border-left: 6px solid; border-top: 4px solid transparent; border-bottom: 4px solid transparent;
+}
+
+/* 路线标签 */
+.map-route-label { position: absolute; font-size: 9px; color: #555; background: rgba(255,255,255,0.85); padding: 1px 4px; border-radius: 4px; white-space: nowrap; z-index: 6; opacity: 0; transition: opacity 0.4s; }
+.map-route-label.show { opacity: 1; }
+
+/* 图例 */
+.map-legend { position: absolute; bottom: 8px; left: 8px; background: rgba(255,255,255,0.9); padding: 6px 10px; border-radius: 8px; font-size: 10px; color: #666; z-index: 20; }
+.map-legend-item { display: flex; align-items: center; gap: 4px; margin-bottom: 2px; }
+.map-legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+/* 打开地图按钮 */
+.open-map-btn { 
+  position: absolute; bottom: 8px; right: 8px; 
+  background: #4a90e2; color: white; padding: 6px 12px; border-radius: 16px; 
+  font-size: 11px; font-weight: 600; text-decoration: none; z-index: 20;
+  box-shadow: 0 2px 8px rgba(74,144,226,0.4);
+}
+
+/* ===== 信息面板 ===== */
+.info-panel { background: white; border-radius: 16px 16px 0 0; padding: 16px; position: relative; top: -16px; box-shadow: 0 -4px 20px rgba(0,0,0,0.1); }
 .header { text-align: center; padding: 12px 0 16px; border-bottom: 1px solid #eee; margin-bottom: 16px; }
 .header h1 { font-size: 18px; color: #333; }
 .header p { font-size: 12px; color: #888; margin-top: 4px; }
 
-/* 部署提示 */
-.deploy-notice { 
-  background: #e3f2fd; border: 1px solid #bbdefb; border-radius: 8px; 
-  padding: 10px 12px; font-size: 12px; color: #1565c0; line-height: 1.6; 
-  margin-bottom: 12px; display: none;
-}
-.deploy-notice.show { display: block; }
-.deploy-notice strong { color: #0d47a1; }
-
-/* 点位标签 */
 .poi-section { margin-bottom: 12px; }
 .poi-title { font-size: 14px; font-weight: bold; color: #333; margin-bottom: 8px; padding: 8px; background: #f0f0f5; border-radius: 8px; }
 .poi-tag { display: inline-block; padding: 2px 8px; background: #e3f2fd; color: #1976d2; border-radius: 12px; font-size: 11px; margin-right: 6px; margin-bottom: 4px; }
 
-/* 日程卡片 */
 .day-section { margin-bottom: 10px; cursor: pointer; transition: all 0.2s; }
 .day-section:hover { transform: translateX(4px); }
 .day-section.active { border-left: 4px solid #4a90e2; padding-left: 8px; }
@@ -76,7 +101,6 @@ body {
 .day-title .highlight-badge { background: #4a90e2; color: white; padding: 2px 8px; border-radius: 12px; font-size: 11px; display: none; }
 .day-section.active .day-title .highlight-badge { display: inline-block; }
 
-/* 时间线 */
 .timeline { 
   background: #f8f9fa; border-radius: 8px; padding: 10px 12px; 
   margin-bottom: 6px; font-size: 12px; color: #333; line-height: 1.8;
@@ -86,15 +110,12 @@ body {
 .day-section.active .timeline { max-height: 500px; padding: 10px 12px; margin-bottom: 6px; }
 .timeline-preview { font-size: 11px; color: #888; padding: 0 12px 6px; }
 
-/* 路线卡片 */
 .route-card { display: flex; align-items: center; padding: 8px 12px; background: #f0f8ff; border-radius: 8px; margin-bottom: 4px; }
 .route-info { flex: 1; }
 .route-name { font-size: 12px; font-weight: 600; color: #333; }
 .route-detail { font-size: 11px; color: #888; margin-top: 1px; }
 .nav-btn { background: #4a90e2; color: white; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; text-decoration: none; white-space: nowrap; }
-.nav-btn-alt { background: #FF6B6B; }
 
-/* 美食 */
 .food-section { margin-top: 16px; padding-top: 16px; border-top: 2px dashed #eee; }
 .food-title { font-size: 15px; font-weight: bold; color: #FF6B6B; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
 .food-card { display: flex; justify-content: space-between; padding: 8px 12px; background: #fff8f0; border-radius: 8px; margin-bottom: 6px; }
@@ -102,57 +123,97 @@ body {
 .food-price { font-size: 11px; color: #FF6B6B; font-weight: 600; }
 .food-desc { font-size: 10px; color: #888; margin-top: 2px; }
 
-/* 提示 */
 .tips-box { background: #fff9e6; border-radius: 8px; padding: 12px; font-size: 12px; color: #666; line-height: 1.6; margin-top: 12px; }
 .warning { background: #ffe6e6; border-left: 3px solid #FF4757; padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 11px; color: #666; margin: 6px 0; }
 .click-hint { text-align: center; font-size: 11px; color: #4a90e2; padding: 4px; margin-bottom: 8px; }
-
-/* 地图降级 - 简易路线视图 */
-.fallback-map { display: none; width: 100%; height: 100%; padding: 12px; background: #f0f8ff; overflow-y: auto; }
-.fallback-map.show { display: block; }
-.fallback-title { font-size: 13px; font-weight: bold; color: #333; margin-bottom: 10px; text-align: center; }
-.fallback-route { display: flex; align-items: center; margin-bottom: 8px; }
-.fallback-dot { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
-.fallback-line { width: 20px; height: 2px; background: #ccc; margin: 0 4px; }
-.fallback-label { font-size: 11px; color: #333; }
-.fallback-time { font-size: 10px; color: #888; }
-.fallback-open-btn { 
-  display: block; width: 100%; padding: 10px; background: #4a90e2; color: white; 
-  text-align: center; border-radius: 8px; font-size: 13px; font-weight: 600; 
-  text-decoration: none; margin-top: 12px; cursor: pointer; border: none;
-}
 </style>
-
-<!-- 腾讯地图API -->
-<script src="https://map.qq.com/api/gljs?v=1.exp&key=OPIBZ-ZRNWH-HICDE-WBKS5-MWH4Q-XTBTQ"></script>
 </head>
 <body>
 
-<!-- 部署提示（仅在本地打开时显示） -->
-<div class="deploy-notice" id="deployNotice">
-  <strong>📢 分享提示：</strong>此页面为本地文件，微信无法直接打开本地HTML。请部署到免费托管平台后分享链接：<br>
-  方案1：GitHub Pages（推荐）· 方案2：Gitee Pages · 方案3：Vercel<br>
-  <strong>部署后链接格式：</strong><code>https://你的用户名.github.io/xsbn/</code>
-</div>
-
 <!-- 地图控制条 -->
 <div class="map-bar" id="mapBar" onclick="toggleMap()">
-  <span>🗺️ 腾讯地图 · 点击展开</span>
+  <span>🗺️ 路线地图 · 点击展开</span>
   <span class="toggle-btn" id="mapToggleBtn">展开地图</span>
 </div>
 
-<!-- 地图容器 -->
+<!-- 手绘路线地图 -->
 <div id="map-container">
-  <div id="map"></div>
-  <div id="map-error">
-    <div style="font-size: 32px; margin-bottom: 8px;">🗺️</div>
-    <div>地图加载中...</div>
-  </div>
-  <!-- 降级视图 -->
-  <div class="fallback-map" id="mapFallback">
-    <div class="fallback-title" id="fallbackTitle">📍 路线概览</div>
-    <div id="fallbackContent"></div>
-    <a class="fallback-open-btn" id="fallbackBtn" href="#" target="_blank">🗺️ 在腾讯地图中查看完整路线</a>
+  <div class="route-map" id="routeMap">
+    <div class="route-map-bg"></div>
+    
+    <!-- 河流装饰 -->
+    <div class="river river-1"></div>
+    <div class="river river-2"></div>
+    
+    <!-- 山丘装饰 -->
+    <div class="hill hill-1"></div>
+    <div class="hill hill-2"></div>
+    <div class="hill hill-3"></div>
+    <div class="hill hill-4"></div>
+    
+    <!-- 路线连线（动态显示） -->
+    <div class="map-line" id="line-d0-0" style="background:#FF6B6B;"></div>
+    
+    <div class="map-line" id="line-d1-0" style="background:#1E90FF;"></div>
+    
+    <div class="map-line" id="line-d2-0" style="background:#2ED573;"></div>
+    <div class="map-line" id="line-d2-1" style="background:#A29BFE;"></div>
+    <div class="map-line" id="line-d2-2" style="background:#FF8C00;"></div>
+    
+    <div class="map-line" id="line-d3-0" style="background:#FFA502;"></div>
+    <div class="map-line" id="line-d3-1" style="background:#FF6348;"></div>
+    <div class="map-line" id="line-d3-2" style="background:#FF6B6B;"></div>
+    
+    <!-- 路线标签 -->
+    <div class="map-route-label" id="label-d0-0">机场→告庄 22分钟</div>
+    <div class="map-route-label" id="label-d1-0">告庄→植物园 1小时</div>
+    <div class="map-route-label" id="label-d2-0">告庄→基诺山 1小时</div>
+    <div class="map-route-label" id="label-d2-1">基诺山→野象谷 1小时</div>
+    <div class="map-route-label" id="label-d2-2">野象谷→告庄 40分钟</div>
+    <div class="map-route-label" id="label-d3-0">告庄→曼掌村 40分钟</div>
+    <div class="map-route-label" id="label-d3-1">曼掌村→曼阁 25分钟</div>
+    <div class="map-route-label" id="label-d3-2">曼阁→机场 15分钟</div>
+    
+    <!-- 点位 -->
+    <div class="map-point" id="pt-airport" style="left:15%;top:82%;">
+      <div class="map-point-icon" style="background:#FF6B6B;">✈️</div>
+      <div class="map-point-label">嘎洒机场</div>
+    </div>
+    <div class="map-point" id="pt-gaozhuang" style="left:50%;top:55%;">
+      <div class="map-point-icon" style="background:#FF4757;">🏠</div>
+      <div class="map-point-label">告庄西双景</div>
+    </div>
+    <div class="map-point" id="pt-jinuo" style="left:78%;top:25%;">
+      <div class="map-point-icon" style="background:#2ED573;">🌲</div>
+      <div class="map-point-label">基诺山</div>
+    </div>
+    <div class="map-point" id="pt-yexiang" style="left:82%;top:48%;">
+      <div class="map-point-icon" style="background:#A29BFE;">🐘</div>
+      <div class="map-point-label">野象谷</div>
+    </div>
+    <div class="map-point" id="pt-manzhang" style="left:72%;top:68%;">
+      <div class="map-point-icon" style="background:#FFA502;">🛖</div>
+      <div class="map-point-label">曼掌村</div>
+    </div>
+    <div class="map-point" id="pt-mange" style="left:38%;top:72%;">
+      <div class="map-point-icon" style="background:#FF6348;">🍍</div>
+      <div class="map-point-label">曼阁水果</div>
+    </div>
+    <div class="map-point" id="pt-botanical" style="left:85%;top:82%;">
+      <div class="map-point-icon" style="background:#1E90FF;">🌳</div>
+      <div class="map-point-label">植物园</div>
+    </div>
+    
+    <!-- 图例 -->
+    <div class="map-legend">
+      <div class="map-legend-item"><div class="map-legend-dot" style="background:#FF6B6B;"></div>Day 1 抵达</div>
+      <div class="map-legend-item"><div class="map-legend-dot" style="background:#1E90FF;"></div>Day 2 团建</div>
+      <div class="map-legend-item"><div class="map-legend-dot" style="background:#2ED573;"></div>Day 3 核心</div>
+      <div class="map-legend-item"><div class="map-legend-dot" style="background:#FFA502;"></div>Day 4 返程</div>
+    </div>
+    
+    <!-- 打开腾讯地图 -->
+    <a class="open-map-btn" id="openMapBtn" href="https://map.qq.com/?type=poi&what=西双版纳" target="_blank">🗺️ 在腾讯地图打开</a>
   </div>
 </div>
 
@@ -162,7 +223,7 @@ body {
     <p>6月25-28日 · 雨林徒步 + 大象接触</p>
   </div>
 
-  <div class="click-hint">👇 点击任意一天，查看当天路线</div>
+  <div class="click-hint">👇 点击任意一天，地图高亮当天路线</div>
 
   <div class="poi-section">
     <div class="poi-title">📍 核心点位</div>
@@ -352,116 +413,71 @@ body {
 </div>
 
 <script>
-// ===== 数据 =====
-var locData = {
-  airport:    { name: '嘎洒机场',       lat: 21.972406, lng: 100.764783, icon: '✈️', color: '#FF6B6B' },
-  gaozhuang:  { name: '告庄西双景',     lat: 22.008578, lng: 100.822639, icon: '🏠', color: '#FF4757' },
-  jinuo:      { name: '基诺山雨林徒步',  lat: 21.987578, lng: 101.079278, icon: '🌲', color: '#2ED573' },
-  yexiang:    { name: '野象谷',         lat: 22.170315, lng: 100.859762, icon: '🐘', color: '#A29BFE' },
-  manzhang:   { name: '曼掌村',         lat: 22.11466,  lng: 100.844599, icon: '🛖', color: '#FFA502' },
-  mange:      { name: '曼阁水果市场',    lat: 22.022056, lng: 100.803293, icon: '🍍', color: '#FF6348' },
-  starlight:  { name: '星光夜市',       lat: 22.005090, lng: 100.820693, icon: '🌟', color: '#FFD700' },
-  mandou:     { name: '曼斗街',         lat: 22.010000, lng: 100.815000, icon: '🍖', color: '#FF8C00' },
-  botanical:  { name: '中科院植物园',    lat: 21.917224, lng: 101.273887, icon: '🌳', color: '#1E90FF' }
+// ===== 路线数据 =====
+var routeData = {
+  0: { lines: ['line-d0-0'], labels: ['label-d0-0'], points: ['pt-airport', 'pt-gaozhuang'], color: '#FF6B6B', mapUrl: 'https://map.qq.com/m/index/nav/?from=嘎洒机场&to=告庄西双景' },
+  1: { lines: ['line-d1-0'], labels: ['label-d1-0'], points: ['pt-gaozhuang', 'pt-botanical'], color: '#1E90FF', mapUrl: 'https://map.qq.com/?type=poi&what=中科院植物园' },
+  2: { lines: ['line-d2-0', 'line-d2-1', 'line-d2-2'], labels: ['label-d2-0', 'label-d2-1', 'label-d2-2'], points: ['pt-gaozhuang', 'pt-jinuo', 'pt-yexiang'], color: '#2ED573', mapUrl: 'https://map.qq.com/m/index/nav/?from=告庄西双景&to=基诺山雨林徒步' },
+  3: { lines: ['line-d3-0', 'line-d3-1', 'line-d3-2'], labels: ['label-d3-0', 'label-d3-1', 'label-d3-2'], points: ['pt-gaozhuang', 'pt-manzhang', 'pt-mange', 'pt-airport'], color: '#FFA502', mapUrl: 'https://map.qq.com/m/index/nav/?from=告庄西双景&to=曼掌村' }
 };
 
-var dayRoutes = {
-  0: [['airport', 'gaozhuang', '#FF6B6B']],
-  1: [['gaozhuang', 'botanical', '#1E90FF']],
-  2: [['gaozhuang', 'jinuo', '#2ED573'], ['jinuo', 'yexiang', '#A29BFE'], ['yexiang', 'gaozhuang', '#FF8C00']],
-  3: [['gaozhuang', 'manzhang', '#FFA502'], ['manzhang', 'mange', '#FF6348'], ['mange', 'airport', '#FF6B6B']]
+var pointPositions = {
+  'pt-airport':   { left: 15, top: 82 },
+  'pt-gaozhuang': { left: 50, top: 55 },
+  'pt-jinuo':     { left: 78, top: 25 },
+  'pt-yexiang':   { left: 82, top: 48 },
+  'pt-manzhang':  { left: 72, top: 68 },
+  'pt-mange':     { left: 38, top: 72 },
+  'pt-botanical': { left: 85, top: 82 }
 };
 
-var dayMapConfig = {
-  0: { center: new TMap.LatLng(21.99, 100.79), zoom: 12 },
-  1: { center: new TMap.LatLng(21.95, 101.05), zoom: 10 },
-  2: { center: new TMap.LatLng(22.08, 100.97), zoom: 10 },
-  3: { center: new TMap.LatLng(22.05, 100.84), zoom: 11 }
-};
-
-var fallbackUrls = {
-  0: 'https://map.qq.com/m/index/nav/?from=嘎洒机场&to=告庄西双景',
-  1: 'https://map.qq.com/m/index/nav/?from=告庄西双景&to=中科院植物园',
-  2: 'https://map.qq.com/m/index/nav/?from=告庄西双景&to=基诺山雨林徒步',
-  3: 'https://map.qq.com/m/index/nav/?from=告庄西双景&to=曼掌村'
-};
-
-var map = null, markers = {}, polylines = [], currentDay = -1, mapInitialized = false, apiFailed = false;
-
-// 检测是否在微信中
-var isWechat = /MicroMessenger/i.test(navigator.userAgent);
-
-// 检测是否本地文件
-var isLocalFile = window.location.protocol === 'file:';
-
-// 显示部署提示
-if (isLocalFile) {
-  document.getElementById('deployNotice').classList.add('show');
+// 计算连线的位置和角度
+function calculateLine(fromId, toId) {
+  var from = pointPositions[fromId];
+  var to = pointPositions[toId];
+  var dx = (to.left - from.left);
+  var dy = (to.top - from.top);
+  var length = Math.sqrt(dx*dx + dy*dy);
+  var angle = Math.atan2(dy, dx) * 180 / Math.PI;
+  return {
+    left: from.left,
+    top: from.top,
+    width: length,
+    angle: angle
+  };
 }
 
-// 初始化地图
-function initMap() {
-  if (mapInitialized || apiFailed) return;
-  try {
-    map = new TMap.Map('map', {
-      center: new TMap.LatLng(22.05, 100.88),
-      zoom: 11
-    });
-    for (var key in locData) {
-      var d = locData[key];
-      var marker = new TMap.MultiMarker({
-        map: map,
-        styles: { 'default': new TMap.MarkerStyle({ width: 22, height: 22, anchor: { x: 11, y: 22 } }) },
-        geometries: [{ id: key, position: new TMap.LatLng(d.lat, d.lng), properties: { title: d.name } }]
-      });
-      markers[key] = marker;
+// 初始化连线位置
+function initLines() {
+  var lines = [
+    ['line-d0-0', 'pt-airport', 'pt-gaozhuang'],
+    ['line-d1-0', 'pt-gaozhuang', 'pt-botanical'],
+    ['line-d2-0', 'pt-gaozhuang', 'pt-jinuo'],
+    ['line-d2-1', 'pt-jinuo', 'pt-yexiang'],
+    ['line-d2-2', 'pt-yexiang', 'pt-gaozhuang'],
+    ['line-d3-0', 'pt-gaozhuang', 'pt-manzhang'],
+    ['line-d3-1', 'pt-manzhang', 'pt-mange'],
+    ['line-d3-2', 'pt-mange', 'pt-airport']
+  ];
+  
+  lines.forEach(function(item) {
+    var lineId = item[0], fromId = item[1], toId = item[2];
+    var calc = calculateLine(fromId, toId);
+    var el = document.getElementById(lineId);
+    if (el) {
+      el.style.left = calc.left + '%';
+      el.style.top = calc.top + '%';
+      el.style.width = calc.width + '%';
+      el.style.transform = 'rotate(' + calc.angle + 'deg)';
     }
-    mapInitialized = true;
-    document.getElementById('map-error').style.display = 'none';
-  } catch (e) {
-    console.error('Map init failed:', e);
-    apiFailed = true;
-    showFallback(-1);
-  }
-}
-
-// 显示降级视图
-function showFallback(day) {
-  var fallback = document.getElementById('mapFallback');
-  var content = document.getElementById('fallbackContent');
-  var btn = document.getElementById('fallbackBtn');
-  var title = document.getElementById('fallbackTitle');
-  
-  fallback.classList.add('show');
-  document.getElementById('map').style.display = 'none';
-  document.getElementById('map-error').style.display = 'none';
-  
-  if (day >= 0) {
-    title.textContent = '📍 Day ' + (day+1) + ' 路线概览';
-    btn.href = fallbackUrls[day] || '#';
-  } else {
-    title.textContent = '📍 全部点位概览';
-    btn.href = 'https://map.qq.com/?type=poi&what=西双版纳';
-  }
-  
-  var html = '';
-  var routes = day >= 0 ? dayRoutes[day] : [];
-  if (routes.length === 0 && day >= 0) {
-    // Day 2 公司统一，没有具体路线
-    html = '<div style="text-align:center; padding:20px; color:#888;">🌳 公司统一安排大巴，无需自行导航</div>';
-  } else {
-    routes.forEach(function(r) {
-      var from = locData[r[0]], to = locData[r[1]];
-      if (!from || !to) return;
-      html += '<div class="fallback-route">' +
-        '<div class="fallback-dot" style="background:' + from.color + '">' + from.icon + '</div>' +
-        '<div class="fallback-line" style="background:' + r[2] + '"></div>' +
-        '<div class="fallback-dot" style="background:' + to.color + '">' + to.icon + '</div>' +
-        '<div style="margin-left:8px;"><div class="fallback-label">' + from.name + ' → ' + to.name + '</div></div>' +
-        '</div>';
-    });
-  }
-  content.innerHTML = html;
+    // 路线标签放在中点
+    var labelId = lineId.replace('line-', 'label-');
+    var labelEl = document.getElementById(labelId);
+    if (labelEl) {
+      labelEl.style.left = (calc.left + (toId === 'pt-gaozhuang' && fromId === 'pt-yexiang' ? -5 : 2)) + '%';
+      labelEl.style.top = (calc.top + (calc.angle > 0 ? 2 : -4)) + '%';
+    }
+  });
 }
 
 // 切换地图展开/收起
@@ -478,13 +494,7 @@ function toggleMap() {
     container.classList.add('expanded');
     btn.textContent = '收起地图';
     bar.classList.add('active');
-    if (!mapInitialized && !apiFailed) {
-      setTimeout(function() { initMap(); }, 300);
-    } else if (apiFailed) {
-      showFallback(currentDay);
-    } else if (map) {
-      setTimeout(function() { map.resize(); }, 350);
-    }
+    setTimeout(initLines, 100);
   }
 }
 
@@ -495,63 +505,40 @@ function selectDay(day) {
     toggleMap();
   }
   
+  // 更新UI高亮
   document.querySelectorAll('.day-section').forEach(function(el) { el.classList.remove('active'); });
   var activeEl = document.querySelector('.day-section[data-day="' + day + '"]');
   if (activeEl) activeEl.classList.add('active');
   
-  if (apiFailed) {
-    showFallback(day);
-    return;
-  }
+  // 清除所有高亮
+  document.querySelectorAll('.map-line').forEach(function(el) { el.classList.remove('show'); });
+  document.querySelectorAll('.map-route-label').forEach(function(el) { el.classList.remove('show'); });
+  document.querySelectorAll('.map-point').forEach(function(el) { el.classList.remove('active'); });
   
-  if (!mapInitialized) {
-    setTimeout(function() { selectDay(day); }, 500);
-    return;
-  }
-  if (!map) return;
-  
-  // 隐藏降级视图，显示地图
-  document.getElementById('mapFallback').classList.remove('show');
-  document.getElementById('map').style.display = 'block';
-  
-  polylines.forEach(function(p) { p.setMap(null); });
-  polylines = [];
-  
-  var config = dayMapConfig[day] || dayMapConfig[0];
-  map.setCenter(config.center);
-  map.setZoom(config.zoom);
-  
-  var routes = dayRoutes[day] || [];
-  routes.forEach(function(route) {
-    var fromKey = route[0], toKey = route[1], color = route[2];
-    var from = locData[fromKey], to = locData[toKey];
-    if (!from || !to) return;
-    
-    var polyline = new TMap.MultiPolyline({
-      map: map,
-      styles: { 'style': new TMap.PolylineStyle({ color: color, width: 5, opacity: 0.9, lineCap: 'round' }) },
-      geometries: [{ paths: [new TMap.LatLng(from.lat, from.lng), new TMap.LatLng(to.lat, to.lng)], styleId: 'style' }]
+  // 显示当天路线
+  var data = routeData[day];
+  if (data) {
+    data.lines.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.add('show');
     });
-    polylines.push(polyline);
-  });
-  
-  currentDay = day;
-  setTimeout(function() { if(map) map.resize(); }, 400);
+    data.labels.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.add('show');
+    });
+    data.points.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.add('active');
+    });
+    // 更新打开地图按钮
+    var btn = document.getElementById('openMapBtn');
+    if (btn) btn.href = data.mapUrl;
+  }
 }
 
 // 页面加载
 window.addEventListener('load', function() {
-  // 微信中延迟初始化，避免资源冲突
-  var delay = isWechat ? 800 : 100;
-  setTimeout(function() { initMap(); }, delay);
-  
-  // 如果API加载失败（5秒后检查），显示降级
-  setTimeout(function() {
-    if (!mapInitialized && !apiFailed) {
-      apiFailed = true;
-      showFallback(-1);
-    }
-  }, 5000);
+  initLines();
 });
 </script>
 
