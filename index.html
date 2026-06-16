@@ -17,6 +17,12 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
+/* 地图容器 */
+#map-container { width: 100%; height: 0; overflow: hidden; transition: height 0.35s ease; position: relative; background: #e8e8e8; }
+#map-container.expanded { height: 55vh; }
+#map { width: 100%; height: 100%; }
+#map-error { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; color: #888; font-size: 13px; width: 80%; }
+
 /* 地图控制条 */
 .map-bar { 
   background: #4a90e2; color: white; padding: 12px 16px; 
@@ -27,24 +33,18 @@ body {
 .map-bar .toggle-btn { background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 12px; font-size: 12px; }
 .map-bar.active { background: #2c5aa0; }
 
-/* 地图容器 */
-#map-container { width: 100%; height: 0; overflow: hidden; transition: height 0.35s ease; position: relative; background: #e8f4f8; }
-#map-container.expanded { height: 55vh; }
-
-/* SVG 地图 */
-.svg-map { width: 100%; height: 100%; display: none; }
-.svg-map.show { display: block; }
-
 /* 信息面板 */
 .info-panel { background: white; border-radius: 16px 16px 0 0; padding: 16px; position: relative; top: -16px; box-shadow: 0 -4px 20px rgba(0,0,0,0.1); }
 .header { text-align: center; padding: 12px 0 16px; border-bottom: 1px solid #eee; margin-bottom: 16px; }
 .header h1 { font-size: 18px; color: #333; }
 .header p { font-size: 12px; color: #888; margin-top: 4px; }
 
+/* 点位标签 */
 .poi-section { margin-bottom: 12px; }
 .poi-title { font-size: 14px; font-weight: bold; color: #333; margin-bottom: 8px; padding: 8px; background: #f0f0f5; border-radius: 8px; }
 .poi-tag { display: inline-block; padding: 2px 8px; background: #e3f2fd; color: #1976d2; border-radius: 12px; font-size: 11px; margin-right: 6px; margin-bottom: 4px; }
 
+/* 日程卡片 */
 .day-section { margin-bottom: 10px; cursor: pointer; transition: all 0.2s; }
 .day-section:hover { transform: translateX(4px); }
 .day-section.active { border-left: 4px solid #4a90e2; padding-left: 8px; }
@@ -57,6 +57,7 @@ body {
 .day-title .highlight-badge { background: #4a90e2; color: white; padding: 2px 8px; border-radius: 12px; font-size: 11px; display: none; }
 .day-section.active .day-title .highlight-badge { display: inline-block; }
 
+/* 时间线 */
 .timeline { 
   background: #f8f9fa; border-radius: 8px; padding: 10px 12px; 
   margin-bottom: 6px; font-size: 12px; color: #333; line-height: 1.8;
@@ -66,12 +67,15 @@ body {
 .day-section.active .timeline { max-height: 500px; padding: 10px 12px; margin-bottom: 6px; }
 .timeline-preview { font-size: 11px; color: #888; padding: 0 12px 6px; }
 
+/* 路线卡片 */
 .route-card { display: flex; align-items: center; padding: 8px 12px; background: #f0f8ff; border-radius: 8px; margin-bottom: 4px; }
 .route-info { flex: 1; }
 .route-name { font-size: 12px; font-weight: 600; color: #333; }
 .route-detail { font-size: 11px; color: #888; margin-top: 1px; }
 .nav-btn { background: #4a90e2; color: white; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.nav-btn-alt { background: #FF6B6B; }
 
+/* 美食 */
 .food-section { margin-top: 16px; padding-top: 16px; border-top: 2px dashed #eee; }
 .food-title { font-size: 15px; font-weight: bold; color: #FF6B6B; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
 .food-card { display: flex; justify-content: space-between; padding: 8px 12px; background: #fff8f0; border-radius: 8px; margin-bottom: 6px; }
@@ -79,133 +83,50 @@ body {
 .food-price { font-size: 11px; color: #FF6B6B; font-weight: 600; }
 .food-desc { font-size: 10px; color: #888; margin-top: 2px; }
 
+/* 提示 */
 .tips-box { background: #fff9e6; border-radius: 8px; padding: 12px; font-size: 12px; color: #666; line-height: 1.6; margin-top: 12px; }
 .warning { background: #ffe6e6; border-left: 3px solid #FF4757; padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 11px; color: #666; margin: 6px 0; }
 .click-hint { text-align: center; font-size: 11px; color: #4a90e2; padding: 4px; margin-bottom: 8px; }
+
+/* API降级视图 */
+.fallback-map { display: none; width: 100%; height: 100%; padding: 12px; background: #f0f8ff; overflow-y: auto; }
+.fallback-map.show { display: block; }
+.fallback-title { font-size: 13px; font-weight: bold; color: #333; margin-bottom: 10px; text-align: center; }
+.fallback-route { display: flex; align-items: center; margin-bottom: 8px; }
+.fallback-dot { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+.fallback-line { width: 20px; height: 2px; background: #ccc; margin: 0 4px; }
+.fallback-label { font-size: 11px; color: #333; }
+.fallback-open-btn { 
+  display: block; width: 100%; padding: 10px; background: #4a90e2; color: white; 
+  text-align: center; border-radius: 8px; font-size: 13px; font-weight: 600; 
+  text-decoration: none; margin-top: 12px; cursor: pointer; border: none;
+}
 </style>
+
+<!-- 腾讯地图API -->
+<script src="https://map.qq.com/api/gljs?v=1.exp&key=OPIBZ-ZRNWH-HICDE-WBKS5-MWH4Q-XTBTQ"></script>
 </head>
 <body>
 
 <!-- 地图控制条 -->
 <div class="map-bar" id="mapBar" onclick="toggleMap()">
-  <span>🗺️ 路线地图 · 点击展开</span>
+  <span>🗺️ 腾讯地图 · 点击展开查看路线</span>
   <span class="toggle-btn" id="mapToggleBtn">展开地图</span>
 </div>
 
-<!-- SVG 地图容器 -->
+<!-- 地图容器 -->
 <div id="map-container">
-  <svg class="svg-map show" id="svgMap" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid meet">
-    <!-- 背景 -->
-    <rect width="400" height="320" fill="#e8f4f8"/>
-    
-    <!-- 河流 -->
-    <path d="M 0 120 Q 80 110, 160 130 T 320 140 T 400 130" fill="none" stroke="#87CEEB" stroke-width="6" opacity="0.5"/>
-    <path d="M 200 200 Q 260 190, 320 210 T 400 200" fill="none" stroke="#87CEEB" stroke-width="5" opacity="0.4"/>
-    
-    <!-- 山丘 -->
-    <ellipse cx="80" cy="50" rx="40" ry="20" fill="#90EE90" opacity="0.4"/>
-    <ellipse cx="260" cy="40" rx="50" ry="25" fill="#90EE90" opacity="0.4"/>
-    <ellipse cx="160" cy="90" rx="30" ry="15" fill="#90EE90" opacity="0.3"/>
-    <ellipse cx="340" cy="220" rx="45" ry="22" fill="#90EE90" opacity="0.4"/>
-    
-    <!-- 道路网 -->
-    <line x1="60" y1="260" x2="200" y2="180" stroke="#ddd" stroke-width="2" stroke-dasharray="4,2"/>
-    <line x1="200" y1="180" x2="320" y2="120" stroke="#ddd" stroke-width="2" stroke-dasharray="4,2"/>
-    <line x1="200" y1="180" x2="340" y2="260" stroke="#ddd" stroke-width="2" stroke-dasharray="4,2"/>
-    <line x1="320" y1="120" x2="350" y2="200" stroke="#ddd" stroke-width="2" stroke-dasharray="4,2"/>
-    <line x1="200" y1="180" x2="140" y2="240" stroke="#ddd" stroke-width="2" stroke-dasharray="4,2"/>
-    <line x1="200" y1="180" x2="60" y2="260" stroke="#ddd" stroke-width="2" stroke-dasharray="4,2"/>
-    
-    <!-- Day 1 路线 (机场->告庄) -->
-    <g id="route-d0" class="route-group" opacity="0.15">
-      <line x1="60" y1="260" x2="200" y2="180" stroke="#FF6B6B" stroke-width="4" stroke-linecap="round"/>
-      <polygon points="190,175 200,180 190,185" fill="#FF6B6B"/>
-    </g>
-    
-    <!-- Day 2 路线 (告庄->植物园) -->
-    <g id="route-d1" class="route-group" opacity="0.15">
-      <line x1="200" y1="180" x2="340" y2="260" stroke="#1E90FF" stroke-width="4" stroke-linecap="round"/>
-      <polygon points="330,255 340,260 330,265" fill="#1E90FF"/>
-    </g>
-    
-    <!-- Day 3 路线 (告庄->基诺山->野象谷->告庄) -->
-    <g id="route-d2" class="route-group" opacity="0.15">
-      <line x1="200" y1="180" x2="320" y2="80" stroke="#2ED573" stroke-width="4" stroke-linecap="round"/>
-      <polygon points="310,75 320,80 310,85" fill="#2ED573"/>
-      <line x1="320" y1="80" x2="350" y2="160" stroke="#A29BFE" stroke-width="4" stroke-linecap="round"/>
-      <polygon points="340,155 350,160 340,165" fill="#A29BFE"/>
-      <line x1="350" y1="160" x2="200" y2="180" stroke="#FF8C00" stroke-width="4" stroke-linecap="round"/>
-      <polygon points="210,178 200,180 210,182" fill="#FF8C00"/>
-    </g>
-    
-    <!-- Day 4 路线 (告庄->曼掌村->曼阁->机场) -->
-    <g id="route-d3" class="route-group" opacity="0.15">
-      <line x1="200" y1="180" x2="290" y2="220" stroke="#FFA502" stroke-width="4" stroke-linecap="round"/>
-      <polygon points="280,215 290,220 280,225" fill="#FFA502"/>
-      <line x1="290" y1="220" x2="140" y2="240" stroke="#FF6348" stroke-width="4" stroke-linecap="round"/>
-      <polygon points="130,235 140,240 130,245" fill="#FF6348"/>
-      <line x1="140" y1="240" x2="60" y2="260" stroke="#FF6B6B" stroke-width="4" stroke-linecap="round"/>
-      <polygon points="65,252 60,260 70,260" fill="#FF6B6B"/>
-    </g>
-    
-    <!-- 点位 -->
-    <!-- 机场 -->
-    <g id="pt-airport" class="map-point-svg" transform="translate(60, 260)">
-      <circle r="16" fill="#FF6B6B" stroke="white" stroke-width="2"/>
-      <text y="5" text-anchor="middle" fill="white" font-size="14">✈️</text>
-    </g>
-    <text x="60" y="290" text-anchor="middle" font-size="10" fill="#333" font-weight="600">嘎洒机场</text>
-    
-    <!-- 告庄 -->
-    <g id="pt-gaozhuang" class="map-point-svg" transform="translate(200, 180)">
-      <circle r="18" fill="#FF4757" stroke="white" stroke-width="2.5"/>
-      <text y="5" text-anchor="middle" fill="white" font-size="16">🏠</text>
-    </g>
-    <text x="200" y="160" text-anchor="middle" font-size="10" fill="#333" font-weight="600">告庄西双景</text>
-    
-    <!-- 基诺山 -->
-    <g id="pt-jinuo" class="map-point-svg" transform="translate(320, 80)">
-      <circle r="16" fill="#2ED573" stroke="white" stroke-width="2"/>
-      <text y="5" text-anchor="middle" fill="white" font-size="14">🌲</text>
-    </g>
-    <text x="320" y="65" text-anchor="middle" font-size="10" fill="#333" font-weight="600">基诺山</text>
-    
-    <!-- 野象谷 -->
-    <g id="pt-yexiang" class="map-point-svg" transform="translate(350, 160)">
-      <circle r="16" fill="#A29BFE" stroke="white" stroke-width="2"/>
-      <text y="5" text-anchor="middle" fill="white" font-size="14">🐘</text>
-    </g>
-    <text x="365" y="165" text-anchor="start" font-size="10" fill="#333" font-weight="600">野象谷</text>
-    
-    <!-- 曼掌村 -->
-    <g id="pt-manzhang" class="map-point-svg" transform="translate(290, 220)">
-      <circle r="16" fill="#FFA502" stroke="white" stroke-width="2"/>
-      <text y="5" text-anchor="middle" fill="white" font-size="14">🛖</text>
-    </g>
-    <text x="290" y="245" text-anchor="middle" font-size="10" fill="#333" font-weight="600">曼掌村</text>
-    
-    <!-- 曼阁水果 -->
-    <g id="pt-mange" class="map-point-svg" transform="translate(140, 240)">
-      <circle r="16" fill="#FF6348" stroke="white" stroke-width="2"/>
-      <text y="5" text-anchor="middle" fill="white" font-size="14">🍍</text>
-    </g>
-    <text x="140" y="265" text-anchor="middle" font-size="10" fill="#333" font-weight="600">曼阁水果</text>
-    
-    <!-- 植物园 -->
-    <g id="pt-botanical" class="map-point-svg" transform="translate(340, 260)">
-      <circle r="16" fill="#1E90FF" stroke="white" stroke-width="2"/>
-      <text y="5" text-anchor="middle" fill="white" font-size="14">🌳</text>
-    </g>
-    <text x="340" y="285" text-anchor="middle" font-size="10" fill="#333" font-weight="600">植物园</text>
-    
-    <!-- 图例 -->
-    <rect x="8" y="8" width="110" height="82" rx="6" fill="rgba(255,255,255,0.9)" stroke="#eee"/>
-    <text x="15" y="24" font-size="9" fill="#666" font-weight="600">路线图例</text>
-    <circle cx="20" cy="36" r="4" fill="#FF6B6B"/><text x="28" y="40" font-size="8" fill="#666">Day 1 抵达</text>
-    <circle cx="20" cy="50" r="4" fill="#1E90FF"/><text x="28" y="54" font-size="8" fill="#666">Day 2 团建</text>
-    <circle cx="20" cy="64" r="4" fill="#2ED573"/><text x="28" y="68" font-size="8" fill="#666">Day 3 核心</text>
-    <circle cx="20" cy="78" r="4" fill="#FFA502"/><text x="28" y="82" font-size="8" fill="#666">Day 4 返程</text>
-  </svg>
+  <div id="map"></div>
+  <div id="map-error">
+    <div style="font-size: 32px; margin-bottom: 8px;">🗺️</div>
+    <div>地图加载中...</div>
+  </div>
+  <!-- API降级视图 -->
+  <div class="fallback-map" id="mapFallback">
+    <div class="fallback-title" id="fallbackTitle">📍 路线概览</div>
+    <div id="fallbackContent"></div>
+    <a class="fallback-open-btn" id="fallbackBtn" href="#" target="_blank">🗺️ 在腾讯地图中查看完整路线</a>
+  </div>
 </div>
 
 <div class="info-panel">
@@ -214,7 +135,7 @@ body {
     <p>6月25-28日 · 雨林徒步 + 大象接触</p>
   </div>
 
-  <div class="click-hint">👇 点击任意一天，地图高亮当天路线</div>
+  <div class="click-hint">👇 点击任意一天，查看当天路线</div>
 
   <div class="poi-section">
     <div class="poi-title">📍 核心点位</div>
@@ -404,6 +325,109 @@ body {
 </div>
 
 <script>
+// ===== 数据 =====
+var locData = {
+  airport:    { name: '嘎洒机场',       lat: 21.972406, lng: 100.764783, icon: '✈️', color: '#FF6B6B' },
+  gaozhuang:  { name: '告庄西双景',     lat: 22.008578, lng: 100.822639, icon: '🏠', color: '#FF4757' },
+  jinuo:      { name: '基诺山雨林徒步',  lat: 21.987578, lng: 101.079278, icon: '🌲', color: '#2ED573' },
+  yexiang:    { name: '野象谷',         lat: 22.170315, lng: 100.859762, icon: '🐘', color: '#A29BFE' },
+  manzhang:   { name: '曼掌村',         lat: 22.11466,  lng: 100.844599, icon: '🛖', color: '#FFA502' },
+  mange:      { name: '曼阁水果市场',    lat: 22.022056, lng: 100.803293, icon: '🍍', color: '#FF6348' },
+  starlight:  { name: '星光夜市',       lat: 22.005090, lng: 100.820693, icon: '🌟', color: '#FFD700' },
+  mandou:     { name: '曼斗街',         lat: 22.010000, lng: 100.815000, icon: '🍖', color: '#FF8C00' },
+  botanical:  { name: '中科院植物园',    lat: 21.917224, lng: 101.273887, icon: '🌳', color: '#1E90FF' }
+};
+
+var dayRoutes = {
+  0: [['airport', 'gaozhuang', '#FF6B6B']],
+  1: [['gaozhuang', 'botanical', '#1E90FF']],
+  2: [['gaozhuang', 'jinuo', '#2ED573'], ['jinuo', 'yexiang', '#A29BFE'], ['yexiang', 'gaozhuang', '#FF8C00']],
+  3: [['gaozhuang', 'manzhang', '#FFA502'], ['manzhang', 'mange', '#FF6348'], ['mange', 'airport', '#FF6B6B']]
+};
+
+var dayMapConfig = {
+  0: { center: new TMap.LatLng(21.99, 100.79), zoom: 12 },
+  1: { center: new TMap.LatLng(21.95, 101.05), zoom: 10 },
+  2: { center: new TMap.LatLng(22.08, 100.97), zoom: 10 },
+  3: { center: new TMap.LatLng(22.05, 100.84), zoom: 11 }
+};
+
+var fallbackUrls = {
+  0: 'https://map.qq.com/m/index/nav/?from=嘎洒机场&to=告庄西双景',
+  1: 'https://map.qq.com/m/index/nav/?from=告庄西双景&to=中科院植物园',
+  2: 'https://map.qq.com/m/index/nav/?from=告庄西双景&to=基诺山雨林徒步',
+  3: 'https://map.qq.com/m/index/nav/?from=告庄西双景&to=曼掌村'
+};
+
+var map = null, markers = {}, polylines = [], currentDay = -1, mapInitialized = false, apiFailed = false;
+
+// 检测是否在微信中
+var isWechat = /MicroMessenger/i.test(navigator.userAgent);
+
+// 初始化地图
+function initMap() {
+  if (mapInitialized || apiFailed) return;
+  try {
+    map = new TMap.Map('map', {
+      center: new TMap.LatLng(22.05, 100.88),
+      zoom: 11
+    });
+    for (var key in locData) {
+      var d = locData[key];
+      var marker = new TMap.MultiMarker({
+        map: map,
+        styles: { 'default': new TMap.MarkerStyle({ width: 22, height: 22, anchor: { x: 11, y: 22 } }) },
+        geometries: [{ id: key, position: new TMap.LatLng(d.lat, d.lng), properties: { title: d.name } }]
+      });
+      markers[key] = marker;
+    }
+    mapInitialized = true;
+    document.getElementById('map-error').style.display = 'none';
+  } catch (e) {
+    console.error('Map init failed:', e);
+    apiFailed = true;
+    showFallback(-1);
+  }
+}
+
+// 显示降级视图
+function showFallback(day) {
+  var fallback = document.getElementById('mapFallback');
+  var content = document.getElementById('fallbackContent');
+  var btn = document.getElementById('fallbackBtn');
+  var title = document.getElementById('fallbackTitle');
+  
+  fallback.classList.add('show');
+  document.getElementById('map').style.display = 'none';
+  document.getElementById('map-error').style.display = 'none';
+  
+  if (day >= 0) {
+    title.textContent = '📍 Day ' + (day+1) + ' 路线概览';
+    btn.href = fallbackUrls[day] || '#';
+  } else {
+    title.textContent = '📍 全部点位概览';
+    btn.href = 'https://map.qq.com/?type=poi&what=西双版纳';
+  }
+  
+  var html = '';
+  var routes = day >= 0 ? dayRoutes[day] : [];
+  if (routes.length === 0 && day >= 0) {
+    html = '<div style="text-align:center; padding:20px; color:#888;">🌳 公司统一安排大巴，无需自行导航</div>';
+  } else {
+    routes.forEach(function(r) {
+      var from = locData[r[0]], to = locData[r[1]];
+      if (!from || !to) return;
+      html += '<div class="fallback-route">' +
+        '<div class="fallback-dot" style="background:' + from.color + '">' + from.icon + '</div>' +
+        '<div class="fallback-line" style="background:' + r[2] + '"></div>' +
+        '<div class="fallback-dot" style="background:' + to.color + '">' + to.icon + '</div>' +
+        '<div style="margin-left:8px;"><div class="fallback-label">' + from.name + ' → ' + to.name + '</div></div>' +
+        '</div>';
+    });
+  }
+  content.innerHTML = html;
+}
+
 // 切换地图展开/收起
 function toggleMap() {
   var container = document.getElementById('map-container');
@@ -418,52 +442,78 @@ function toggleMap() {
     container.classList.add('expanded');
     btn.textContent = '收起地图';
     bar.classList.add('active');
+    if (!mapInitialized && !apiFailed) {
+      setTimeout(function() { initMap(); }, 300);
+    } else if (apiFailed) {
+      showFallback(currentDay);
+    } else if (map) {
+      setTimeout(function() { map.resize(); }, 350);
+    }
   }
 }
 
-// 选择某一天 - 高亮SVG路线
+// 选择某一天
 function selectDay(day) {
   var container = document.getElementById('map-container');
   if (!container.classList.contains('expanded')) {
     toggleMap();
   }
   
-  // 更新UI高亮
   document.querySelectorAll('.day-section').forEach(function(el) { el.classList.remove('active'); });
   var activeEl = document.querySelector('.day-section[data-day="' + day + '"]');
   if (activeEl) activeEl.classList.add('active');
   
-  // 重置所有路线透明度
-  document.querySelectorAll('.route-group').forEach(function(el) { el.setAttribute('opacity', '0.15'); });
-  document.querySelectorAll('.map-point-svg circle').forEach(function(el) { el.setAttribute('stroke-width', '2'); });
-  
-  // 高亮当天路线
-  var routeEl = document.getElementById('route-d' + day);
-  if (routeEl) {
-    routeEl.setAttribute('opacity', '1');
+  if (apiFailed) {
+    showFallback(day);
+    return;
   }
   
-  // 高亮当天涉及的点位
-  var dayPoints = {
-    0: ['pt-airport', 'pt-gaozhuang'],
-    1: ['pt-gaozhuang', 'pt-botanical'],
-    2: ['pt-gaozhuang', 'pt-jinuo', 'pt-yexiang'],
-    3: ['pt-gaozhuang', 'pt-manzhang', 'pt-mange', 'pt-airport']
-  };
+  if (!mapInitialized) {
+    setTimeout(function() { selectDay(day); }, 500);
+    return;
+  }
+  if (!map) return;
   
-  var points = dayPoints[day] || [];
-  points.forEach(function(pid) {
-    var pt = document.getElementById(pid);
-    if (pt) {
-      var circle = pt.querySelector('circle');
-      if (circle) circle.setAttribute('stroke-width', '4');
-    }
+  // 隐藏降级视图，显示地图
+  document.getElementById('mapFallback').classList.remove('show');
+  document.getElementById('map').style.display = 'block';
+  
+  polylines.forEach(function(p) { p.setMap(null); });
+  polylines = [];
+  
+  var config = dayMapConfig[day] || dayMapConfig[0];
+  map.setCenter(config.center);
+  map.setZoom(config.zoom);
+  
+  var routes = dayRoutes[day] || [];
+  routes.forEach(function(route) {
+    var fromKey = route[0], toKey = route[1], color = route[2];
+    var from = locData[fromKey], to = locData[toKey];
+    if (!from || !to) return;
+    
+    var polyline = new TMap.MultiPolyline({
+      map: map,
+      styles: { 'style': new TMap.PolylineStyle({ color: color, width: 5, opacity: 0.9, lineCap: 'round' }) },
+      geometries: [{ paths: [new TMap.LatLng(from.lat, from.lng), new TMap.LatLng(to.lat, to.lng)], styleId: 'style' }]
+    });
+    polylines.push(polyline);
   });
+  
+  currentDay = day;
+  setTimeout(function() { if(map) map.resize(); }, 400);
 }
 
-// 页面加载时默认选中Day 3（核心日）
+// 页面加载
 window.addEventListener('load', function() {
-  selectDay(2);
+  var delay = isWechat ? 1000 : 300;
+  setTimeout(function() { initMap(); }, delay);
+  
+  setTimeout(function() {
+    if (!mapInitialized && !apiFailed) {
+      apiFailed = true;
+      showFallback(-1);
+    }
+  }, 8000);
 });
 </script>
 
